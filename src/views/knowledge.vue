@@ -2,7 +2,7 @@
     <div>
         <PageHead title="知识文章">
             <template #buttons>
-                <el-button type="primary">新增</el-button>
+                <el-button @click="dialogVisible = true" type="primary">新增</el-button>
             
             </template>
         </PageHead>
@@ -36,6 +36,14 @@
                 </template>
             </el-table-column>
         </el-table>
+        <el-pagination
+            style="margin-top: 25px;"
+            layout="prev, pager, next"
+            :total="pagination.total"
+            :page-size="pagination.size"
+            @change="handleChange"
+        />
+        <ArticleDialog v-model:modelValue="dialogVisible" />
     </div>
 </template>
 <script setup>
@@ -43,6 +51,7 @@ import { onMounted,ref,reactive } from 'vue';
 import PageHead from '@/components/PageHead.vue'
 import TableSearch from '@/components/TableSearch.vue';
 import {categoryTree, articlePage} from '@/api/admin';
+import ArticleDialog from '@/components/ArticleDialog.vue';
 
 const pagination = reactive({ 
     currentPage: 1, 
@@ -58,6 +67,12 @@ const handleSearch = async (formData) => {
     }
     const {records,total} = await articlePage(params)
     tableData.value = records
+    pagination.total = total
+}
+
+const handleChange = (page) => {
+    pagination.currentPage = page
+    handleSearch()
 }
 
 
@@ -79,6 +94,8 @@ const categoreMap = reactive({})
 const categories = ref([])
 
 const tableData = ref([])
+
+const dialogVisible = ref(false)
 
 onMounted(async () => {
     const data = await categoryTree()
